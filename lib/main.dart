@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -11,68 +9,68 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: CalculatorPage(),
+      home: TodoPage(),
     );
   }
 }
 
-class CalculatorPage extends StatefulWidget {
-  const CalculatorPage({super.key});
+class TodoPage extends StatefulWidget {
+  const TodoPage({super.key});
 
   @override
-  State<CalculatorPage> createState() => _CalculatorPageState();
+  State<TodoPage> createState() => _TodoPageState();
 }
 
-class _CalculatorPageState extends State<CalculatorPage> {
-  final num1Controller = TextEditingController();
-  final num2Controller = TextEditingController();
-  double result = 0;
+class _TodoPageState extends State<TodoPage> {
+  final TextEditingController controller = TextEditingController();
+  List<String> tasks = [];
 
-  void calculate(String operation) {
-    double a = double.tryParse(num1Controller.text) ?? 0;
-    double b = double.tryParse(num2Controller.text) ?? 0;
+  void addTask() {
+    if (controller.text.isNotEmpty) {
+      setState(() {
+        tasks.add(controller.text);
+      });
+      controller.clear();
+    }
+  }
 
+  void removeTask(int index) {
     setState(() {
-      if (operation == "+") result = a + b;
-      if (operation == "-") result = a - b;
-      if (operation == "*") result = a * b;
-      if (operation == "/") result = b == 0 ? 0 : a / b;
+      tasks.removeAt(index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Calculator")),
+      appBar: AppBar(title: const Text("To-Do List")),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
             TextField(
-              controller: num1Controller,
-              decoration: const InputDecoration(labelText: "Enter number 1"),
-              keyboardType: TextInputType.number,
+              controller: controller,
+              decoration: const InputDecoration(
+                  labelText: "Add task", border: OutlineInputBorder()),
             ),
-            TextField(
-              controller: num2Controller,
-              decoration: const InputDecoration(labelText: "Enter number 2"),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                ElevatedButton(onPressed: () => calculate("+"), child: const Text("+")),
-                ElevatedButton(onPressed: () => calculate("-"), child: const Text("-")),
-                ElevatedButton(onPressed: () => calculate(""), child: const Text("")),
-                ElevatedButton(onPressed: () => calculate("/"), child: const Text("/")),
-              ],
-            ),
-            const SizedBox(height: 30),
-            Text("Result: $result", style: const TextStyle(fontSize: 26)),
+            const SizedBox(height: 10),
+            Expanded(
+              child: ListView.builder(
+                itemCount: tasks.length,
+                itemBuilder: (context, index) => ListTile(
+                  title: Text(tasks[index]),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () => removeTask(index),
+                  ),
+                ),
+              ),
+            )
           ],
         ),
       ),
+      floatingActionButton:
+          FloatingActionButton(onPressed: addTask, child: const Icon(Icons.add)),
     );
   }
 }
