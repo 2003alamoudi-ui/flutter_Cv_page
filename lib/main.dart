@@ -4,73 +4,35 @@ void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: TodoPage(),
-    );
+    return const MaterialApp(home: GalleryPage());
   }
 }
 
-class TodoPage extends StatefulWidget {
-  const TodoPage({super.key});
+class GalleryPage extends StatelessWidget {
+  const GalleryPage({super.key});
 
-  @override
-  State<TodoPage> createState() => _TodoPageState();
-}
-
-class _TodoPageState extends State<TodoPage> {
-  final TextEditingController controller = TextEditingController();
-  List<String> tasks = [];
-
-  void addTask() {
-    if (controller.text.isNotEmpty) {
-      setState(() {
-        tasks.add(controller.text);
-      });
-      controller.clear();
-    }
-  }
-
-  void removeTask(int index) {
-    setState(() {
-      tasks.removeAt(index);
-    });
-  }
+  final List<String> images = const [
+    "https://picsum.photos/200",
+    "https://picsum.photos/201",
+    "https://picsum.photos/202",
+    "https://picsum.photos/203",
+    "https://picsum.photos/204",
+    "https://picsum.photos/205",
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("To-Do List")),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: controller,
-              decoration: const InputDecoration(
-                  labelText: "Add task", border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: ListView.builder(
-                itemCount: tasks.length,
-                itemBuilder: (context, index) => ListTile(
-                  title: Text(tasks[index]),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () => removeTask(index),
-                  ),
-                ),
-              ),
-            )
-          ],
-        ),
+      appBar: AppBar(title: const Text("Gallery")),
+      body: GridView.count(
+        crossAxisCount: 2,
+        children: images.map((img) => Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Image.network(img),
+        )).toList(),
       ),
-      floatingActionButton:
-          FloatingActionButton(onPressed: addTask, child: const Icon(Icons.add)),
     );
   }
 }
